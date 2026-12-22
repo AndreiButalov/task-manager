@@ -1,3 +1,4 @@
+
 FROM php:8.4-apache
 
 # Enable required PHP extensions
@@ -9,6 +10,9 @@ RUN a2enmod rewrite
 # Set working directory
 WORKDIR /app
 
+# Set Symfony default URI
+ENV DEFAULT_URI=http://localhost
+
 # Install Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
@@ -16,13 +20,12 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 COPY . .
 
 # Install PHP dependencies
-RUN composer install
+RUN composer install --no-scripts
 
 # Set proper permissions
 RUN chown -R www-data:www-data /app
 
-# Expose port
 EXPOSE 80
 
-# Start Apache
 CMD ["apache2-foreground"]
+ENV JWT_PASSPHRASE=task_manager_dev

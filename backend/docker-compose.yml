@@ -1,5 +1,4 @@
 services:
-  # MySQL Database
   db:
     image: mysql:8.0
     container_name: task-manager-db
@@ -20,20 +19,23 @@ services:
       timeout: 5s
       retries: 5
 
-  # PHP Backend (Symfony)
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     container_name: task-manager-backend
     environment:
       APP_ENV: dev
       APP_DEBUG: 1
+      MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
       DATABASE_URL: mysql://task_manager:task_manager@db:3306/task_manager
+      JWT_SECRET_KEY: /app/config/jwt/private.pem
+      JWT_PUBLIC_KEY: /app/config/jwt/public.pem
+      JWT_PASSPHRASE: task_manager_dev
     ports:
       - "8000:80"
     volumes:
-      - ./backend:/app
+      - ./:/app
     depends_on:
       db:
         condition: service_healthy
@@ -41,16 +43,15 @@ services:
       - task-manager-network
     command: "bash -c 'composer install && php -S 0.0.0.0:80 -t public'"
 
-  # Frontend (Vue.js)
   frontend:
     build:
-      context: ./frontend
+      context: ../frontend
       dockerfile: Dockerfile
     container_name: task-manager-frontend
     ports:
       - "5173:5173"
     volumes:
-      - ./frontend:/app
+      - ../frontend:/app
       - /app/node_modules
     networks:
       - task-manager-network
