@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Board;
 use App\Entity\User;
+use App\Entity\TaskList;
 use App\Repository\BoardRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,6 +58,7 @@ final class BoardController
         return new JsonResponse($data);
     }
 
+    
     #[Route('/api/boards', name: 'api_boards_create', methods: ['POST'])]
     public function create(
         Request $request,
@@ -79,14 +81,32 @@ final class BoardController
             ], 401);
         }
 
+        // Neues Board erstellen
         $board = new Board();
         $board->setTitle($title);
         $board->setCreatedAt(new \DateTimeImmutable());
-
         $board->setOwner($currentUser);
         $board->addMember($currentUser);
 
         $em->persist($board);
+
+        // Drei Standard-Task-Listen erstellen
+        $defaultLists = [
+            'Todo',
+            'In Progress',
+            'Done'
+        ];
+
+        foreach ($defaultLists as $position => $listTitle) {
+            $taskList = new TaskList();
+            $taskList->setTitle($listTitle);
+            $taskList->setPosition($position);
+            $taskList->setBoard($board);
+
+            $em->persist($taskList);
+        }
+
+        // Board und Task-Listen speichern
         $em->flush();
 
         return new JsonResponse([
@@ -95,6 +115,7 @@ final class BoardController
             'title' => $board->getTitle()
         ]);
     }
+
 
     #[Route('/api/boards/{id}/members', name: 'api_boards_members_get', methods: ['GET'])]
     public function members(
@@ -235,37 +256,50 @@ final class BoardController
 
     #[Route('/api/boards/{id}', name: 'api_boards_detail', methods: ['GET'])]
     public function show(
-        int $id,
-        BoardRepository $boardRepository,
-        #[CurrentUser] ?User $currentUser
+    int $id,
+    BoardRepository $boardRepository,
+    #[CurrentUser] ?User $currentUser
     ): JsonResponse {
         if (!$currentUser) {
-            return new JsonResponse(['error' => 'User not authenticated'], 401);
+            return new JsonResponse([
+                'message' => 'Nicht autorisiert.'
+            ], 401);
         }
 
         $board = $boardRepository->find($id);
 
         if (!$board) {
-            return new JsonResponse(['error' => 'Board not found'], 404);
+            return new JsonResponse([
+                'message' => 'Board wurde nicht gefunden.'
+            ], 404);
         }
-
         $isOwner = $board->getOwner()?->getId() === $currentUser->getId();
-        $isMember = $board->getMembers()->exists(
-            fn($key, $member) => $member->getId() === $currentUser->getId()
-        );
+        $isMember = $board->getMembers()->contains($currentUser);
 
         if (!$isOwner && !$isMember) {
-            return new JsonResponse(['error' => 'Access denied'], 403);
+            return new JsonResponse([
+                'message' => 'Du hast keinen Zugriff auf dieses Board.'
+            ], 403);
         }
-
         $taskLists = $board->getTaskLists()->toArray();
-        usort($taskLists, fn($a, $b) => ($a->getPosition() ?? 0) <=> ($b->getPosition() ?? 0));
+
+        usort(
+            $taskLists,
+            fn($a, $b) => $a->getPosition() <=> $b->getPosition()
+        );
+
+        $taskListData = [];
 
         foreach ($taskLists as $taskList) {
             $tasks = $taskList->getTasks()->toArray();
-            usort($tasks, fn($a, $b) => ($a->getPosition() ?? 0) <=> ($b->getPosition() ?? 0));
+
+            usort(
+                $tasks,
+                fn($a, $b) => $a->getPosition() <=> $b->getPosition()
+            );
 
             $taskData = [];
+
             foreach ($tasks as $task) {
                 $taskData[] = [
                     'id' => $task->getId(),
@@ -278,29 +312,31 @@ final class BoardController
                 ];
             }
 
-            $taskLists[] = [
+            $taskListData[] = [
                 'id' => $taskList->getId(),
                 'title' => $taskList->getTitle(),
                 'position' => $taskList->getPosition(),
                 'tasks' => $taskData,
             ];
         }
+        $memberIds = [];
 
-        $memberIds = array_map(
-            fn($member) => $member->getId(),
-            $board->getMembers()->toArray()
-        );
+        foreach ($board->getMembers() as $member) {
+            $memberIds[] = $member->getId();
+        }
 
         return new JsonResponse([
             'id' => $board->getId(),
             'title' => $board->getTitle(),
             'createdAt' => $board->getCreatedAt()?->format('Y-m-d H:i:s'),
+
             'owner' => [
                 'id' => $board->getOwner()?->getId(),
                 'email' => $board->getOwner()?->getEmail(),
             ],
+
             'memberIds' => $memberIds,
-            'taskLists' => $taskLists,
+            'taskLists' => $taskListData,
         ]);
     }
 

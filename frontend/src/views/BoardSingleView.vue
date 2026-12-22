@@ -326,12 +326,6 @@ async function loadBoardDetail() {
 
     board.value = await loadBoard(boardId)
 
-    console.log('Geladenes Board:', board.value)
-    console.log('Task-Listen:', board.value?.taskLists)
-    console.log(
-      'Board JSON:',
-      JSON.stringify(board.value, null, 2)
-    )
   } catch (err) {
     console.error(err)
     error.value =
