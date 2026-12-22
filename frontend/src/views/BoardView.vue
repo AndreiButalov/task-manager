@@ -219,7 +219,10 @@ async function refreshBoards() {
   }
 }
 
+
 async function createBoard() {
+  console.log("createBoard() wurde aufgerufen")
+
   const title = newTitle.value.trim()
 
   if (!title) {
@@ -230,15 +233,28 @@ async function createBoard() {
   try {
     error.value = ""
 
-    await api.post("/boards", { title })
+    console.log("Sende POST /boards mit Titel:", title)
+
+    const response = await api.post("/boards", { title })
+
+    console.log("Board erfolgreich erstellt:", response.data)
 
     newTitle.value = ""
+
     await refreshBoards()
+
   } catch (err) {
-    console.error(err)
-    error.value = "Board konnte nicht erstellt werden."
+    console.error("Fehler beim Erstellen des Boards:", err)
+    console.error("HTTP-Status:", err.response?.status)
+    console.error("Backend-Antwort:", err.response?.data)
+
+    error.value =
+      err.response?.data?.error ||
+      err.response?.data?.message ||
+      "Board konnte nicht erstellt werden."
   }
 }
+
 
 async function deleteBoard() {
   try {
