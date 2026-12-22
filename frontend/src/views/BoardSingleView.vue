@@ -1,7 +1,6 @@
 
 <template>
   <div class="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
-    <!-- Loading -->
     <div
       v-if="loading"
       class="flex min-h-[50vh] flex-col items-center justify-center gap-4"
@@ -9,7 +8,6 @@
       <div class="h-10 w-10 animate-spin rounded-full border-4 border-violet-500/20 border-t-violet-500"></div>
       <p class="text-sm text-slate-400">Board wird geladen...</p>
     </div>
-    <!-- Error -->
     <div v-else-if="error" class="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-red-300">
       <p class="font-semibold">{{ error }}</p>
       <button
@@ -20,7 +18,6 @@
       </button>
     </div>
     <div v-else-if="board">
-      <!-- Header -->
       <header class="mb-10">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
           <button
@@ -30,17 +27,11 @@
             <span class="text-lg">←</span>
             Zurück zu meinen Boards
           </button>
-
-          <span class="rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-violet-300">
-            KANBAN BOARD
-          </span>
+          <span class="rounded-full border border-violet-500/20 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-violet-300">KANBAN BOARD</span>
         </div>
-
         <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p class="mb-2 text-sm font-medium text-violet-400">
-              Projektübersicht
-            </p>
+            <p class="mb-2 text-sm font-medium text-violet-400">Projektübersicht</p>
             <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {{ board.title }}
             </h1>
@@ -49,13 +40,11 @@
               <span class="text-slate-300">{{ board.owner?.email }}</span>
             </p>
           </div>
-
           <div class="flex flex-wrap gap-3">
             <div class="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
               <p class="text-xs text-slate-500">Aufgaben insgesamt</p>
               <p class="mt-1 text-xl font-bold text-white">{{ totalTasks }}</p>
             </div>
-
             <div class="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
               <p class="text-xs text-slate-500">Abgeschlossen</p>
               <p class="mt-1 text-xl font-bold text-emerald-400">{{ completedTasks }}</p>
@@ -63,15 +52,12 @@
           </div>
         </div>
       </header>
-      <!-- Kanban columns -->
       <section>
         <div class="mb-5 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-white">Aufgabenübersicht</h2>
           <p class="text-xs text-slate-500">Aufgaben per Drag & Drop verschieben</p>
         </div>
-
         <div class="grid grid-cols-3 items-start gap-5">
-
           <div
             v-for="column in columns"
             :key="column.position"
@@ -79,8 +65,6 @@
             @drop="onDrop(column.position)"
             class="min-h-[450px] rounded-2xl border border-white/[0.08] bg-slate-900/60 p-4 transition-colors hover:border-violet-500/20"
           >
-
-            <!-- Column header -->
             <div class="mb-5 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <span
@@ -91,16 +75,11 @@
                     'bg-emerald-400': column.position === 2
                   }"
                 ></span>
-
-                <h3 class="font-semibold text-white">
-                  {{ column.title }}
-                </h3>
-
+                <h3 class="font-semibold text-white">{{ column.title }}</h3>
                 <span class="rounded-lg bg-white/[0.06] px-2 py-0.5 text-xs text-slate-400">
                   {{ getList(column.position) ? getTasks(getList(column.position)).length : 0 }}
                 </span>
               </div>
-
               <button
                 @click="showTaskForm[column.position] = !showTaskForm[column.position]"
                 class="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-xl text-slate-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-300"
@@ -109,37 +88,24 @@
                 +
               </button>
             </div>
-
-            <!-- New task form -->
             <div
               v-if="showTaskForm[column.position]"
               class="mb-4 rounded-xl border border-violet-500/20 bg-violet-500/[0.05] p-4"
             >
-              <h4 class="mb-3 text-sm font-semibold text-white">
-                Neue Aufgabe erstellen
-              </h4>
-
+              <h4 class="mb-3 text-sm font-semibold text-white">Neue Aufgabe erstellen</h4>
               <input
                 v-model="newTaskTitles[column.position]"
                 type="text"
                 placeholder="Aufgabentitel"
                 class="mb-3 w-full rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500"
               />
-
               <textarea
                 v-model="newTaskDescriptions[column.position]"
                 placeholder="Beschreibung (optional)"
                 rows="3"
                 class="w-full resize-y rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500"
               ></textarea>
-
-              <p
-                v-if="formErrors[column.position]"
-                class="mt-2 text-xs text-red-400"
-              >
-                {{ formErrors[column.position] }}
-              </p>
-
+              <p v-if="formErrors[column.position]" class="mt-2 text-xs text-red-400">{{ formErrors[column.position] }}</p>
               <div class="mt-3 flex gap-2">
                 <button
                   @click="addTask(column.position)"
@@ -147,7 +113,6 @@
                 >
                   Aufgabe hinzufügen
                 </button>
-
                 <button
                   @click="showTaskForm[column.position] = false"
                   class="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 transition hover:bg-white/5 hover:text-white"
@@ -156,10 +121,7 @@
                 </button>
               </div>
             </div>
-
-            <!-- Tasks -->
             <div v-if="getList(column.position)" class="space-y-3">
-
               <div
                 v-for="task in getTasks(getList(column.position))"
                 :key="task.id"
@@ -168,8 +130,6 @@
                 @dragend="currentElement = null"
                 class="group cursor-grab rounded-xl border border-white/[0.08] bg-slate-800/70 p-4 transition duration-200 hover:-translate-y-1 hover:border-violet-500/30 hover:bg-slate-800 active:cursor-grabbing"
               >
-
-                <!-- Edit mode -->
                 <div v-if="editing[task.id]">
                   <input
                     v-model="editTitles[task.id]"
@@ -177,14 +137,12 @@
                     placeholder="Aufgabentitel"
                     class="mb-3 w-full rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-violet-500"
                   />
-
                   <textarea
                     v-model="editDescriptions[task.id]"
                     rows="4"
                     placeholder="Beschreibung"
                     class="w-full resize-y rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-violet-500"
                   ></textarea>
-
                   <div class="mt-3 flex gap-2">
                     <button
                       @click="saveEdit(task)"
@@ -192,7 +150,6 @@
                     >
                       Speichern
                     </button>
-
                     <button
                       @click="cancelEdit(task)"
                       class="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 transition hover:bg-white/5 hover:text-white"
@@ -201,14 +158,9 @@
                     </button>
                   </div>
                 </div>
-
-                <!-- Normal mode -->
                 <div v-else>
                   <div class="mb-3 flex items-start justify-between gap-3">
-                    <h4 class="break-words text-sm font-semibold leading-6 text-white">
-                      {{ task.title }}
-                    </h4>
-
+                    <h4 class="break-words text-sm font-semibold leading-6 text-white">{{ task.title }}</h4>
                     <span
                       class="shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold"
                       :class="{
@@ -220,29 +172,18 @@
                       {{ column.title }}
                     </span>
                   </div>
-
                   <p
                     v-if="task.description"
                     class="mb-4 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-xs leading-5 text-slate-400"
                   >
                     {{ task.description }}
                   </p>
-
                   <div class="mb-4 space-y-1 border-t border-white/[0.06] pt-3">
-                    <p class="text-[11px] text-slate-500">
-                      Erstellt: {{ formatDate(task.createdAt) }}
-                    </p>
-
-                    <p v-if="task.dueDate" class="text-[11px] text-amber-400">
-                      Fällig: {{ formatDate(task.dueDate) }}
-                    </p>
+                    <p class="text-[11px] text-slate-500">Erstellt: {{ formatDate(task.createdAt) }}</p>
+                    <p v-if="task.dueDate" class="text-[11px] text-amber-400">Fällig: {{ formatDate(task.dueDate) }}</p>
                   </div>
-
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] text-slate-600">
-                      #{{ task.id }}
-                    </span>
-
+                    <span class="text-[10px] text-slate-600">{{ task.id }}</span>
                     <div class="flex gap-2 opacity-100 transition sm:opacity-70 sm:group-hover:opacity-100">
                       <button
                         @click="startEdit(task)"
@@ -250,7 +191,6 @@
                       >
                         Bearbeiten
                       </button>
-
                       <button
                         @click="confirmDeleteTask(task.id)"
                         class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
@@ -261,8 +201,6 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Empty column -->
               <div
                 v-if="getTasks(getList(column.position)).length === 0"
                 class="flex min-h-32 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 text-center"
@@ -272,7 +210,6 @@
                 <p class="mt-1 text-[11px] text-slate-600">Erstelle deine erste Aufgabe</p>
               </div>
             </div>
-
             <div
               v-else
               class="rounded-xl border border-dashed border-white/10 p-5 text-center text-xs text-slate-500"
@@ -283,8 +220,6 @@
         </div>
       </section>
     </div>
-
-    <!-- Delete confirmation modal -->
     <Teleport to="body">
       <div
         v-if="showDeleteModal"
@@ -292,18 +227,9 @@
         @click.self="showDeleteModal = false"
       >
         <div class="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-xl text-red-400">
-            !
-          </div>
-
-          <h3 class="text-lg font-bold text-white">
-            Aufgabe wirklich löschen?
-          </h3>
-
-          <p class="mt-2 text-sm leading-6 text-slate-400">
-            Diese Aufgabe wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.
-          </p>
-
+          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-xl text-red-400">!</div>
+          <h3 class="text-lg font-bold text-white">Aufgabe wirklich löschen?</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-400">Diese Aufgabe wird dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</p>
           <div class="mt-6 flex gap-3">
             <button
               @click="showDeleteModal = false"
@@ -311,7 +237,6 @@
             >
               Abbrechen
             </button>
-
             <button
               @click="deleteTaskById"
               class="flex-1 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500"
@@ -322,8 +247,6 @@
         </div>
       </div>
     </Teleport>
-
-    <!-- Error modal -->
     <Teleport to="body">
       <div
         v-if="showErrorModal"
@@ -333,7 +256,6 @@
         <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
           <h3 class="text-lg font-bold text-white">Fehler</h3>
           <p class="mt-3 text-sm text-slate-400">{{ errorMessage }}</p>
-
           <button
             @click="showErrorModal = false"
             class="mt-6 w-full rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
@@ -343,7 +265,6 @@
         </div>
       </div>
     </Teleport>
-
   </div>
 </template>
 
@@ -358,29 +279,21 @@ import {
 } from '../services/boardService'
 
 const route = useRoute()
-
 const board = ref(null)
 const error = ref('')
 const loading = ref(true)
-
 const boardId = Number(route.params.id)
-
 const columnTitles = ['Todo', 'In Progress', 'Done']
-
 const newTaskTitles = ref({ 0: '', 1: '', 2: '' })
 const newTaskDescriptions = ref({ 0: '', 1: '', 2: '' })
 const showTaskForm = ref({ 0: false, 1: false, 2: false })
-
 const editing = ref({})
 const editTitles = ref({})
 const editDescriptions = ref({})
-
 const currentElement = ref(null)
 const formErrors = ref({ 0: '', 1: '', 2: '' })
-
 const showDeleteModal = ref(false)
 const taskToDelete = ref(null)
-
 const showErrorModal = ref(false)
 const errorMessage = ref('')
 
