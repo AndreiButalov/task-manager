@@ -232,22 +232,11 @@ async function createBoard() {
 
   try {
     error.value = ""
-
-    console.log("Sende POST /boards mit Titel:", title)
-
     const response = await api.post("/boards", { title })
-
-    console.log("Board erfolgreich erstellt:", response.data)
-
     newTitle.value = ""
-
     await refreshBoards()
 
   } catch (err) {
-    console.error("Fehler beim Erstellen des Boards:", err)
-    console.error("HTTP-Status:", err.response?.status)
-    console.error("Backend-Antwort:", err.response?.data)
-
     error.value =
       err.response?.data?.error ||
       err.response?.data?.message ||
