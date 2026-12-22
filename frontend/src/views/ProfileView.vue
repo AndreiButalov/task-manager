@@ -1,37 +1,97 @@
+
 <template>
-    <div class="profile_content">
-        <h1>Profil bearbeiten</h1>
+  <div class="w-full">
 
-        <div class="profile_content_form">
-            <div>
-                <label>Vorname:</label>
-                <input class="input" v-model="firstName" />
-            </div>
+    <!-- Header -->
+    <div class="mb-7">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-2xl text-white shadow-lg shadow-violet-500/20">
+        ⚙
+      </div>
 
-            <div>
-                <label>Nachname:</label>
-                <input class="input" v-model="lastName" />
-            </div>
+      <h1 class="text-center text-2xl font-bold text-white">
+        Profil bearbeiten
+      </h1>
 
-            <div>
-                <label>E-Mail:</label>
-                <input class="input" :value="email" disabled />
-            </div>
-        </div>
-
-        <div class="profile_content_footer">
-            <button @click="saveProfile">
-                Speichern
-            </button>
-        </div>
-
-        <p v-if="success">{{ success }}</p>
+      <p class="mt-2 text-center text-sm text-slate-400">
+        Verwalte deine persönlichen Informationen.
+      </p>
     </div>
+
+    <!-- Form -->
+    <div class="space-y-5">
+
+      <!-- First name -->
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-300">
+          Vorname
+        </label>
+
+        <input
+          v-model="firstName"
+          type="text"
+          placeholder="Dein Vorname"
+          class="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+        />
+      </div>
+
+      <!-- Last name -->
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-300">
+          Nachname
+        </label>
+
+        <input
+          v-model="lastName"
+          type="text"
+          placeholder="Dein Nachname"
+          class="w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+        />
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="mb-2 block text-sm font-medium text-slate-300">
+          E-Mail-Adresse
+        </label>
+
+        <input
+          :value="email"
+          type="email"
+          disabled
+          class="w-full cursor-not-allowed rounded-xl border border-white/[0.06] bg-slate-800/60 px-4 py-3 text-sm text-slate-500 outline-none"
+        />
+
+        <p class="mt-2 text-xs text-slate-500">
+          Die E-Mail-Adresse kann hier nicht geändert werden.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Success message -->
+    <div
+      v-if="success"
+      class="mt-5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400"
+    >
+      <span class="mr-2">✓</span>
+      {{ success }}
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-7">
+      <button
+        @click="saveProfile"
+        class="w-full rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/20 transition duration-200 hover:-translate-y-0.5 hover:from-violet-500 hover:to-indigo-500 hover:shadow-violet-500/30 active:translate-y-0"
+      >
+        Änderungen speichern
+        <span class="ml-2">→</span>
+      </button>
+    </div>
+
+  </div>
 </template>
 
-
 <script setup>
-
 import { ref, onMounted } from "vue";
 import api from "../services/api";
 import { loadProfile } from "../services/boardService.js";
@@ -42,7 +102,6 @@ const email = ref("")
 const success = ref("")
 const emit = defineEmits(['saved'])
 
-
 async function load() {
     const profile = await loadProfile();
 
@@ -50,7 +109,6 @@ async function load() {
     lastName.value = profile.lastName;
     email.value = profile.email;
 }
-
 
 async function saveProfile() {
     await api.put("/me", {
@@ -63,80 +121,5 @@ async function saveProfile() {
     emit('saved')
 }
 
-
 onMounted(load);
 </script>
-
-
-<style scoped>
-h1 {
-    font-size: 22px;
-    text-align: center;
-    padding: 10px 0;
-    color: black;
-}
-
-.profile_content {
-    display: flex;
-    flex-direction: column;
-}
-
-.profile_content_form div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;    
-    padding: 6px 0;
-}
-
-.profile_content_form label {
-    font-weight: 700;
-    color: black;
-}
-
-.input{  
-  padding: 7px;
-  border-radius: 12px;
-  border: 1.5px solid lightgrey;
-  outline: none;
-  transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
-  box-shadow: 0px 0px 20px -18px;
-  margin-right: 15px;
-}
-
-.input:hover {
-  border: 2px solid lightgrey;
-  box-shadow: 0px 0px 20px -17px;
-}
-
-.input:active {
-  transform: scale(0.95);
-}
-
-.input:focus {
-  border: 2px solid grey;
-}
-
-.profile_content_footer {
-    display: flex;
-    justify-content: center;
-    padding-top: 40px;
-}
-
-.profile_content_footer button {
-    color: black;
-    border: #E0E0E0 solid 1px;
-    background: transparent;
-    padding: 10px 25px;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 20px;
-    cursor: pointer;
-}
-
-.profile_content_footer button:hover {
-    color: #c82333;
-    border: #c82333 solid 1px;
-    background: #eca6ad;
-    
-}
-</style>

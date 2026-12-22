@@ -1,7 +1,6 @@
 
 <template>
   <div class="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-8">
-
     <!-- Loading -->
     <div
       v-if="loading"
@@ -10,12 +9,8 @@
       <div class="h-10 w-10 animate-spin rounded-full border-4 border-violet-500/20 border-t-violet-500"></div>
       <p class="text-sm text-slate-400">Board wird geladen...</p>
     </div>
-
     <!-- Error -->
-    <div
-      v-else-if="error"
-      class="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-red-300"
-    >
+    <div v-else-if="error" class="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-red-300">
       <p class="font-semibold">{{ error }}</p>
       <button
         @click="loadBoardDetail"
@@ -24,9 +19,7 @@
         Erneut versuchen
       </button>
     </div>
-
     <div v-else-if="board">
-
       <!-- Header -->
       <header class="mb-10">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -70,7 +63,6 @@
           </div>
         </div>
       </header>
-
       <!-- Kanban columns -->
       <section>
         <div class="mb-5 flex items-center justify-between">
@@ -78,7 +70,7 @@
           <p class="text-xs text-slate-500">Aufgaben per Drag & Drop verschieben</p>
         </div>
 
-        <div class="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div class="grid grid-cols-3 items-start gap-5">
 
           <div
             v-for="column in columns"
@@ -420,6 +412,13 @@ async function loadBoardDetail() {
     error.value = ''
 
     board.value = await loadBoard(boardId)
+
+    console.log('Geladenes Board:', board.value)
+    console.log('Task-Listen:', board.value?.taskLists)
+    console.log(
+      'Board JSON:',
+      JSON.stringify(board.value, null, 2)
+    )
   } catch (err) {
     console.error(err)
     error.value =

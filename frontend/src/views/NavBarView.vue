@@ -1,177 +1,136 @@
+
 <template>
-    <nav class="navbar">
-        <div class="logo">
-            <img src="../assets/img/Logo.png" alt="">
+  <nav class="relative z-50 border-b border-white/[0.08] bg-slate-950/90 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-8">
+
+    <div class="mx-auto flex max-w-[1600px] items-center justify-between gap-4">
+
+      <!-- Logo -->
+      <router-link to="/dashboard" class="flex shrink-0 items-center gap-3">
+        <img
+          src="../assets/img/Logo.png"
+          alt="Task Manager Logo"
+          class="h-12 w-auto object-contain transition duration-200 hover:scale-105"
+        />
+      </router-link>
+
+      <template v-if="!isAuthPage()">
+
+        <!-- Navigation -->
+        <div class="hidden items-center gap-2 sm:flex">
+          <router-link
+            to="/dashboard"
+            class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-400 transition duration-200 hover:bg-white/[0.05] hover:text-white"
+            active-class="!bg-violet-500/10 !text-violet-300"
+          >
+            <span class="mr-2">⌂</span>
+            Dashboard
+          </router-link>
+
+          <router-link
+            to="/boards"
+            class="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-400 transition duration-200 hover:bg-white/[0.05] hover:text-white"
+            active-class="!bg-violet-500/10 !text-violet-300"
+          >
+            <span class="mr-2">▦</span>
+            Boards
+          </router-link>
         </div>
 
-        <template v-if="!isAuthPage()">
-            <div class="links">
-                <router-link to="/dashboard">Dashboard</router-link>
-                <router-link to="/boards">Boards</router-link>
-            </div>
+        <!-- User actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
 
-            <div class="setting">
-                <button class="to_profile" @click="showProfileModal = true">
-                    Profil bearbeiten
-                </button>
+          <button
+            @click="showProfileModal = true"
+            class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-violet-500/30 hover:bg-violet-500/10 hover:text-violet-300 sm:px-4 sm:text-sm"
+          >
+            <span class="mr-1 sm:mr-2">⚙</span>
+            <span class="hidden sm:inline">Profil bearbeiten</span>
+            <span class="sm:hidden">Profil</span>
+          </button>
 
-                <button @click="handleLogout">
-                    Abmelden
-                </button>
-            </div>
-        </template>
+          <button
+            @click="handleLogout"
+            class="rounded-xl bg-red-500/10 px-3 py-2.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 hover:text-red-300 sm:px-4 sm:text-sm"
+          >
+            <span class="mr-1 sm:mr-2">↪</span>
+            Abmelden
+          </button>
 
-        <div v-if="showProfileModal" class="window-to_profile" @click.self="showProfileModal = false">
-            <div class="edit-profile-content">
-                <button class="close" @click="showProfileModal = false">✕</button>
-                <ProfileView @saved="showProfileModal = false" />
-            </div>
         </div>
-    </nav>
+      </template>
+    </div>
+
+    <!-- Mobile navigation -->
+    <template v-if="!isAuthPage()">
+      <div class="mt-3 flex gap-2 border-t border-white/[0.06] pt-3 sm:hidden">
+        <router-link
+          to="/dashboard"
+          class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-white"
+          active-class="!bg-violet-500/10 !text-violet-300"
+        >
+          Dashboard
+        </router-link>
+
+        <router-link
+          to="/boards"
+          class="flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-white"
+          active-class="!bg-violet-500/10 !text-violet-300"
+        >
+          Boards
+        </router-link>
+      </div>
+    </template>
+
+    <!-- Profile Modal -->
+    <Teleport to="body">
+      <div
+        v-if="showProfileModal"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+        @click.self="showProfileModal = false"
+      >
+        <div class="relative w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl shadow-black/40 sm:p-8">
+
+          <button
+            @click="showProfileModal = false"
+            class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-slate-400 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
+            aria-label="Schließen"
+          >
+            ✕
+          </button>
+
+          <div class="mb-6">
+            <h2 class="text-xl font-bold text-white">
+              Profil bearbeiten
+            </h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Verwalte deine persönlichen Daten.
+            </p>
+          </div>
+
+          <ProfileView @saved="showProfileModal = false" />
+
+        </div>
+      </div>
+    </Teleport>
+
+  </nav>
 </template>
-
 
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { logout } from '../services/auth'
-import { ref } from "vue"
+import { ref } from 'vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 const router = useRouter()
 const route = useRoute()
 const showProfileModal = ref(false)
 
-
 const handleLogout = () => {
-    logout()
-    router.push({ name: 'login' })
+  logout()
+  router.push({ name: 'login' })
 }
-
 
 const isAuthPage = () =>
-    ['login', 'register'].includes(route.name)
-
+  ['login', 'register'].includes(route.name)
 </script>
-
-
-<style scoped>
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px;
-    background: #414952;
-    color: white;
-    position: relative;
-}
-
-h1 {
-    margin-block-start: 0;
-    margin-block-end: 0;
-}
-
-.card {
-    text-decoration: none;
-    color: white;
-    cursor: pointer;
-}
-
-.links a {
-    margin: 0 10px;
-    color: white;
-    text-decoration: none;
-    font-size: 22px;
-    font-weight: 700;
-}
-
-.links a:hover {
-    color: #c82333;
-}
-
-.setting button {
-    padding: 0.75rem 1.2rem;
-    border: none;
-    border-radius: 8px;
-    background: #dc3545;
-    color: white;
-    font-weight: 700;
-    cursor: pointer;
-    margin-right: 20px;
-}
-
-.setting button:hover {
-    background: #c82333;
-}
-
-.to_profile {
-    padding: 10px 10px;
-    border: none;
-    border-radius: 8px;
-    background: #dc3545;
-    color: white;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-.setting {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-button {
-    margin-left: 10px;
-    padding: 6px 10px;
-    cursor: pointer;
-}
-
-.window-to_profile {
-    position: absolute;
-    right: 9px;
-    top: 65px;
-    width: 350px;
-    height: auto;
-    min-height: 300px;
-    z-index: 9999;
-    border-radius: 20px;
-    border: #E0E0E0 solid 1px;
-    background-color: #F8F9FA;
-    padding: 20px;
-}
-
-.close {
-    position: absolute;
-    right: 0px;
-    top: 0px;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #746b6b;
-    border: #E0E0E0 solid 1px;
-    background: transparent;
-    font-size: 18px;
-    cursor: pointer;
-    border-radius: 50%;
-}
-
-.close:hover {
-    color: #c82333;
-    border: #c82333 solid 1px;
-    background: #eca6ad;
-}
-
-.edit-profile-content {
-    position: relative;
-}
-
-.logo {
-    margin-left: 20px;
-}
-
-.logo img {
-    width: 70px;
-}
-</style>
